@@ -24,12 +24,15 @@ from common.developer import init_developer
 
 def main() -> None:
     """CLI entry point."""
-    if len(sys.argv) < 2:
+    missing_name = len(sys.argv) < 2
+    if missing_name or sys.argv[1] in ("-h", "--help"):
         print(f"Usage: {sys.argv[0]} <developer-name>")
         print()
         print("Example:")
         print(f"  {sys.argv[0]} john")
-        sys.exit(1)
+        if missing_name:
+            sys.exit(1)
+        return
 
     name = sys.argv[1]
 

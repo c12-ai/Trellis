@@ -98,6 +98,36 @@ function additionalContext(stdout: string): string {
 
 const describeFn = hasPython() ? describe : describe.skip;
 
+describeFn("developer initialization help", () => {
+  it.each(["-h", "--help"])("shows %s without changing identity", (flag) => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "trellis-help-"));
+    try {
+      setupRepo(tmp);
+      const init = (...args: string[]) =>
+        spawnSync("python3", [".trellis/scripts/init_developer.py", ...args], {
+          cwd: tmp,
+          encoding: "utf-8",
+          env: cleanEnv(),
+        });
+      const identity = path.join(tmp, ".trellis", ".developer");
+      const help = init(flag);
+      expect(help.status).toBe(0);
+      expect(help.stdout).toContain("Usage:");
+      expect(fs.existsSync(identity)).toBe(false);
+      expect(fs.existsSync(path.join(tmp, ".trellis", "workspace"))).toBe(false);
+
+      expect(init().status).toBe(1);
+      expect(init("tester").status).toBe(0);
+      const before = fs.readFileSync(identity, "utf8");
+      expect(before).toContain("name=tester");
+      expect(init(flag).stdout).toContain("Usage:");
+      expect(fs.readFileSync(identity, "utf8")).toBe(before);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+});
+
 describeFn("inject-workflow-state remaining-checklist note", () => {
   let tmp: string;
 
