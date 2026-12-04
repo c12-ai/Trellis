@@ -129,7 +129,7 @@ Before final review, verify all of the following:
 - user-owned product, scope, UX, compatibility, and risk decisions are resolved
 - blocking open questions are empty
 - technical unknowns are researched or explicitly deferred without changing MVP behavior
-- the service that owns each new behavior is named (ownership check below)
+- the owner of each new or changed behavior is named (Ownership check below)
 
 Lightweight tasks may omit `design.md` and `implement.md`; they may not skip evidence inspection, requirement convergence, final review, or fresh implementation approval.
 
@@ -148,13 +148,13 @@ The final planning summary must show Goal, In Scope, Out of Scope, Acceptance Cr
 
 `design.md` records technical design for complex tasks:
 
-- architecture and boundaries, including which service owns each new behavior (see the ownership check below)
+- architecture and boundaries, including the owner (service, package or module) of each new behavior
 - data flow and contracts
 - compatibility and migration notes
 - important trade-offs
 - operational or rollback considerations
 
-**Ownership check.** For each new or changed behavior, name the service that owns it from the project's service ownership table (in a multi-repo workspace, the root `CLAUDE.md` / `AGENTS.md`). If the plan adds a capability that another service owns, a domain dependency (for example `rdkit`) or a base-image change, it is a user-owned ownership decision: ask it as a question, even when the request already names a location. If no one answers, keep it as an open question; do not decide it yourself.
+**Ownership check.** For each new or changed behavior, name its owner (service, package or module) from the project's documentation, for example the service ownership table in the root `CLAUDE.md` / `AGENTS.md` of a multi-repo workspace; if nothing documents it, name the owner the code shows. If the plan adds a capability that another owner holds, a domain dependency (for example `rdkit`) or a base-image change, it is a user-owned ownership decision: ask it under the Question Rules, also when the request already names a location, unless the user already decided that ownership explicitly. If no one answers, keep it as an open question that blocks only the work depending on it; plan the independent parts, and do not decide it yourself.
 
 `implement.md` records execution planning for complex tasks:
 

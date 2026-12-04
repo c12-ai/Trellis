@@ -1,9 +1,9 @@
 {
   "version": "0.6.20",
-  "description": "Planning skills ask which service owns a behavior and stop for the user on cross-service ownership changes",
+  "description": "Planning skills name the owner of each behavior and stop for the user on cross-owner changes",
   "breaking": false,
   "recommendMigrate": false,
-  "changelog": "**Enhancements:**\n- `trellis-before-dev` step 7: every task, even a small one, names the service that owns the behavior from the project's service ownership table (in a multi-repo workspace, the root `CLAUDE.md` / `AGENTS.md`). A capability that another service owns, a new domain dependency (for example `rdkit`) or a base-image change is an ownership decision: stop and ask the user; if no one answers, keep it open and do not decide it.\n- `trellis-brainstorm`: the `design.md` boundaries bullet names the owning service, a new \"Ownership check\" paragraph states the same rule, and the requirement convergence gate requires the owning service to be named.",
+  "changelog": "**Enhancements:**\n- `trellis-before-dev`: new step 7 for every task, even a small one: name the owner (service, package or module) of the behavior from the project's documentation (for example the service ownership table in the root `CLAUDE.md` / `AGENTS.md` of a multi-repo workspace), or from the code when nothing documents it. A capability another owner holds, a new domain dependency (for example `rdkit`) or a base-image change is an ownership decision: ask the user unless they already decided it explicitly; if no one answers, keep it open and continue only the independent work. The former steps 7 and 8 are now 8 and 9.\n- `trellis-brainstorm`: the `design.md` boundaries bullet names the owner, a new \"Ownership check\" paragraph states the same rule, and the requirement convergence gate requires the owner to be named.",
   "migrations": [],
   "notes": "Run `npx -y c12-trellis@0.6.20 update`. No file migrations required."
 }

@@ -30,7 +30,9 @@ Execute these steps:
    cat .trellis/spec/guides/index.md
    ```
 
-7. **For a non-trivial task, state the change boundary before writing code.** Non-trivial means it touches more than one file, crosses a layer, changes a public interface, or edits code you did not just write. Write down:
+7. **Name the owner of the behavior (every task, even a small one).** Find who owns the behavior you are about to change: the owning service, package or module, from the project's documentation (for example the service ownership table in the root `CLAUDE.md` / `AGENTS.md` of a multi-repo workspace). If nothing documents it, name the owner the code shows. Stop and ask the user, as an ownership decision, when the change adds a capability that another owner holds, adds a domain dependency (for example `rdkit`) or changes a base image, unless the user already decided that ownership explicitly. If no one answers, keep it open: continue only the work that does not depend on it, and do not decide it yourself.
+
+8. **For a non-trivial task, state the change boundary before writing code.** Non-trivial means it touches more than one file, crosses a layer, changes a public interface, or edits code you did not just write. Write down:
    - the smallest behavior gap between what happens now and what should happen
    - where that behavior actually lives (not where it is easiest to intercept)
    - which files you expect to change, and why each one is necessary
@@ -41,8 +43,6 @@ Execute these steps:
 
    If the real scope turns out to be clearly larger than this, say so and why before continuing. Do not widen the change on your own.
 
-   **Every task, even a small one: which service owns this behavior?** Check the project's service ownership table (in a multi-repo workspace, the root `CLAUDE.md` / `AGENTS.md`). If the change adds a capability that another service owns, a domain dependency (for example `rdkit`) or a base-image change, stop and ask the user: it is an ownership decision. If no one answers, keep it open and do not decide it yourself; continue only the parts it does not affect.
-
-8. Understand the coding standards and patterns you need to follow, then proceed with your development plan.
+9. Understand the coding standards and patterns you need to follow, then proceed with your development plan.
 
 This step is **mandatory** before writing any code.

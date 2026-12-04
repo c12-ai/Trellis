@@ -8,9 +8,9 @@
  *   root and does not repeat the first-reply notice on resume/clear/compact.
  * - workflow.md carries the planning/execution exit checks and Rule 6 that
  *   the breadcrumbs point to.
- * - before-dev and brainstorm ask which service owns a behavior and treat a
- *   cross-service capability, domain dependency or base-image change as a
- *   user-owned ownership decision.
+ * - before-dev and brainstorm name the owner (service, package or module) of
+ *   each behavior and treat a capability another owner holds, a new domain
+ *   dependency or a base-image change as a user-owned ownership decision.
  * - Templates survive the common pre-commit whitespace hooks unchanged, so a
  *   fresh `trellis update` does not leave local diffs in consumer repos.
  *
@@ -275,22 +275,24 @@ describe("workflow.md exit checks", () => {
   });
 });
 
-describe("service ownership check in planning skills", () => {
+describe("ownership check in planning skills", () => {
   const SKILLS = path.join(TEMPLATES, "common/skills");
 
-  it("before-dev asks which service owns the behavior for every task", () => {
+  it("before-dev names the owner as its own step for every task", () => {
     const text = fs.readFileSync(path.join(SKILLS, "before-dev.md"), "utf-8");
-    expect(text).toContain("**Every task, even a small one: which service owns this behavior?**");
-    expect(text).toContain("it is an ownership decision");
-    expect(text).toContain("do not decide it yourself");
+    expect(text).toMatch(/^7\. \*\*Name the owner of the behavior \(every task, even a small one\)\.\*\*/m);
+    expect(text).toMatch(/^8\. \*\*For a non-trivial task, state the change boundary/m);
+    expect(text).toContain("as an ownership decision");
+    expect(text).toContain("unless the user already decided that ownership explicitly");
+    expect(text).toContain("continue only the work that does not depend on it");
   });
 
-  it("brainstorm names the owning service in design.md and the convergence gate", () => {
+  it("brainstorm names the owner in design.md, the ownership check and the gate", () => {
     const text = fs.readFileSync(path.join(SKILLS, "brainstorm.md"), "utf-8");
-    expect(text).toContain("including which service owns each new behavior");
+    expect(text).toContain("including the owner (service, package or module) of each new behavior");
     expect(text).toContain("**Ownership check.**");
-    expect(text).toContain("- the service that owns each new behavior is named");
-    expect(text).toContain("do not decide it yourself");
+    expect(text).toContain("unless the user already decided that ownership explicitly");
+    expect(text).toContain("- the owner of each new or changed behavior is named");
   });
 });
 
