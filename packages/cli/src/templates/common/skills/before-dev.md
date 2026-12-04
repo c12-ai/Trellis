@@ -41,6 +41,8 @@ Execute these steps:
 
    If the real scope turns out to be clearly larger than this, say so and why before continuing. Do not widen the change on your own.
 
+   **Every task, even a small one: which service owns this behavior?** Check the project's service ownership table (in a multi-repo workspace, the root `CLAUDE.md` / `AGENTS.md`). If the change adds a capability that another service owns, a domain dependency (for example `rdkit`) or a base-image change, stop and ask the user: it is an ownership decision. If no one answers, keep it open and do not decide it yourself; continue only the parts it does not affect.
+
 8. Understand the coding standards and patterns you need to follow, then proceed with your development plan.
 
 This step is **mandatory** before writing any code.

@@ -8,6 +8,9 @@
  *   root and does not repeat the first-reply notice on resume/clear/compact.
  * - workflow.md carries the planning/execution exit checks and Rule 6 that
  *   the breadcrumbs point to.
+ * - before-dev and brainstorm ask which service owns a behavior and treat a
+ *   cross-service capability, domain dependency or base-image change as a
+ *   user-owned ownership decision.
  * - Templates survive the common pre-commit whitespace hooks unchanged, so a
  *   fresh `trellis update` does not leave local diffs in consumer repos.
  *
@@ -269,6 +272,25 @@ describe("workflow.md exit checks", () => {
       expect(block(name)).toContain("apply the Execution-turn exit check");
       expect(block(name)).toContain("apply Rule 6");
     }
+  });
+});
+
+describe("service ownership check in planning skills", () => {
+  const SKILLS = path.join(TEMPLATES, "common/skills");
+
+  it("before-dev asks which service owns the behavior for every task", () => {
+    const text = fs.readFileSync(path.join(SKILLS, "before-dev.md"), "utf-8");
+    expect(text).toContain("**Every task, even a small one: which service owns this behavior?**");
+    expect(text).toContain("it is an ownership decision");
+    expect(text).toContain("do not decide it yourself");
+  });
+
+  it("brainstorm names the owning service in design.md and the convergence gate", () => {
+    const text = fs.readFileSync(path.join(SKILLS, "brainstorm.md"), "utf-8");
+    expect(text).toContain("including which service owns each new behavior");
+    expect(text).toContain("**Ownership check.**");
+    expect(text).toContain("- the service that owns each new behavior is named");
+    expect(text).toContain("do not decide it yourself");
   });
 });
 
