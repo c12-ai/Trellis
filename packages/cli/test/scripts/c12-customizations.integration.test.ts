@@ -11,6 +11,8 @@
  * - before-dev and brainstorm name the owner (service, package or module) of
  *   each behavior and treat a capability another owner holds, a new domain
  *   dependency or a base-image change as a user-owned ownership decision.
+ * - workflow.md runs the acceptance-pack skill at the end of implementation
+ *   (step 2.4), commits the pack and links it at the top of every PR body.
  * - Templates survive the common pre-commit whitespace hooks unchanged, so a
  *   fresh `trellis update` does not leave local diffs in consumer repos.
  *
@@ -271,6 +273,50 @@ describe("workflow.md exit checks", () => {
     for (const name of ["in_progress", "in_progress-inline"]) {
       expect(block(name)).toContain("apply the Execution-turn exit check");
       expect(block(name)).toContain("apply Rule 6");
+    }
+  });
+});
+
+describe("acceptance pack at the end of implementation", () => {
+  const workflow = fs.readFileSync(WORKFLOW_MD, "utf-8");
+
+  it("puts step 2.4 after the final check in both execution flows", () => {
+    expect(workflow).toContain("- 2.4 Acceptance pack `[required · repeatable]`");
+    expect(workflow).toMatch(/^#### 2\.4 Acceptance pack `\[required · repeatable\]`$/m);
+    expect(workflow).toContain("`trellis-check` -> `acceptance-pack` (2.4) -> `trellis-update-spec`");
+    expect(workflow).toContain("validation -> `acceptance-pack` (2.4) -> `trellis-update-spec`");
+    expect(workflow).toContain("the checklist is complete and 2.2, 2.4, 3.3, and 3.4 are done");
+  });
+
+  it("commits the pack and links it at the top of every PR body", () => {
+    const step = workflow.slice(workflow.indexOf("#### 2.4 "), workflow.indexOf("\n## Phase 3: Finish"));
+    expect(step).toContain("Load the `acceptance-pack` skill");
+    expect(step).toContain("Commit the pack in the repository that holds `{TASK_DIR}`");
+    expect(step).toContain("push the pack commit first, then make its commit permalink the first line of the PR body");
+    expect(step).toContain("After each review round, run 2.2 on the changed code, then run this step again");
+    expect(workflow).toContain("- Include the acceptance pack from 2.4 (`{TASK_DIR}/research/acceptance/`) in the work commits.");
+  });
+
+  it("routes a passed check to 2.4 when a task is resumed", () => {
+    const text = fs.readFileSync(path.join(TEMPLATES, "common/commands/continue.md"), "utf-8");
+    expect(text).toContain("check passed → **2.4** (acceptance pack) → **3.3**");
+    expect(text).toContain("PR review comments answered → **2.2** (check the changes) → **2.4**");
+  });
+
+  (hasPython() ? it : it.skip)("get_context loads step 2.4 on demand", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "c12-accept-"));
+    try {
+      setupRepo(tmp);
+      const r = spawnSync(
+        "python3",
+        ["-B", "./.trellis/scripts/get_context.py", "--mode", "phase", "--step", "2.4", "--platform", "claude"],
+        { cwd: tmp, encoding: "utf-8", env: cleanEnv() },
+      );
+      expect(r.status, r.stderr).toBe(0);
+      expect(r.stdout).toContain("#### 2.4 Acceptance pack");
+      expect(r.stdout).toContain("Load the `acceptance-pack` skill");
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
 });

@@ -173,7 +173,7 @@ End the turn when the user requested only task creation or task selection, asked
 
 Before a final reply in Phase 2 (status `in_progress`), check the task's `implement.md` checklist and the next required execution action. If authorized, unblocked checklist work remains, continue it in this turn. Completing one checklist item is not a legal stop point. Answer a status or progress question briefly, then resume execution unless the user asked for an answer only this turn. The per-turn breadcrumb shows the remaining unchecked item count; reconcile it with the real checklist before reporting.
 
-End the turn only when a material user decision is required after independent work is done; when an external blocker remains after other independent work is done; when the next slice reaches a review or approval gate (for example commit or merge authorization); when the user asked to wait, pause, or cancel; or when the checklist is complete and 2.2, 3.3, and 3.4 are done. State the specific reason when work stops early.
+End the turn only when a material user decision is required after independent work is done; when an external blocker remains after other independent work is done; when the next slice reaches a review or approval gate (for example commit or merge authorization); when the user asked to wait, pause, or cancel; or when the checklist is complete and 2.2, 2.4, 3.3, and 3.4 are done. State the specific reason when work stops early.
 
 ### Recording task progress
 
@@ -255,6 +255,7 @@ Inline mode: skip jsonl curation; Phase 2 reads artifacts/specs via `trellis-bef
 - 2.1 Implement `[required · repeatable]`
 - 2.2 Quality check `[required · repeatable]`
 - 2.3 Rollback `[on demand]`
+- 2.4 Acceptance pack `[required · repeatable]` (after the final 2.2; again after each review round)
 
 <!-- Per-turn breadcrumb: shown while status='in_progress'.
      Scope: all of Phase 2 + Phase 3.2-3.4 (status stays 'in_progress' from
@@ -266,7 +267,7 @@ Sub-agent dispatch protocol applies to all platforms and all sub-agents, includi
 
 [workflow-state:in_progress]
 Tools: `trellis-implement` / `trellis-research` are sub-agent types only (Task/Agent tool, NOT Skill; there is no skill by these names). `trellis-update-spec` is a skill. `trellis-check` exists as both; prefer the Agent form when verifying after code changes.
-Flow: `trellis-implement` -> `trellis-check` -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
+Flow: `trellis-implement` -> `trellis-check` -> `acceptance-pack` (2.4) -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
 For new user input during this task, apply Rule 6 in the Phase Index of `.trellis/workflow.md`.
 Main-session default: dispatch implement/check sub-agents. Sub-agent self-exemption: if already running as `trellis-implement`, do NOT spawn another `trellis-implement` or `trellis-check`; if already running as `trellis-check`, do NOT spawn another `trellis-check` or `trellis-implement`. Dispatch is main session only.
 Dispatch prompt starts with `Active task: <task path from task.py current>`. Read context: jsonl entries -> `prd.md` -> `design.md if present` -> `implement.md if present`.
@@ -281,7 +282,7 @@ Before ending this turn, apply the Execution-turn exit check in the Phase Index 
      instead of dispatching sub-agents. -->
 
 [workflow-state:in_progress-inline]
-Flow: `trellis-before-dev` -> edit -> `trellis-check` -> validation -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
+Flow: `trellis-before-dev` -> edit -> `trellis-check` -> validation -> `acceptance-pack` (2.4) -> `trellis-update-spec` -> commit (Phase 3.4) -> `/trellis:finish-work`.
 For new user input during this task, apply Rule 6 in the Phase Index of `.trellis/workflow.md`.
 Do not dispatch implement/check sub-agents in inline mode.
 Read context: `prd.md` -> `design.md if present` -> `implement.md if present`, plus relevant spec/research loaded by skills.
@@ -613,6 +614,16 @@ If issues are found → fix → re-check, until green.
 - Implementation went wrong → revert code, redo 2.1
 - Need more research → research (same as Phase 1.2), write findings into `research/`
 
+#### 2.4 Acceptance pack `[required · repeatable]`
+
+Run this step when implementation is complete: after the final full-scope 2.2 pass, before 3.3. Load the `acceptance-pack` skill and write or update the task's acceptance pack at `{TASK_DIR}/research/acceptance/README.md`. The reviewer reads this one page to accept or reject the work. If the pack was started earlier in the task, update it.
+
+- The skill sets the tier, the sections and the evidence rules: tests and screenshots or logs pinned to the commit that was verified, and no confidential data. Follow it.
+- Commit the pack in the repository that holds `{TASK_DIR}` (Phase 3.4). In a multi-repository workspace this is the task's repository, for example BIC-meta. One pack serves all PRs of the task. A Light-tier pack may live in the PR body instead, as the skill allows.
+- Every PR of the task links the pack (a Light-tier pack in the PR body needs no link). When you open a PR, push the pack commit first, then make its commit permalink the first line of the PR body. When a PR is already open, add the link with `gh pr edit` after CI is green and before you request review.
+- After each review round, run 2.2 on the changed code, then run this step again: update the pack to the next version, commit and push it as a new commit, then update the link in every PR body.
+- If the `acceptance-pack` skill is not installed, tell the user, and write the pack with these sections: conclusion, evidence with the verified commit SHA, not done, risks, decisions for the reviewer. Keep secrets and customer data out of it.
+
 ---
 
 ## Phase 3: Finish
@@ -686,6 +697,7 @@ The AI drives a batched commit of this task's code changes so `/finish-work` can
 **Rules**:
 - No `git commit --amend` anywhere — three-stage three-commit flow (work commits → archive commit → journal commit).
 - Never push to remote in this step.
+- Include the acceptance pack from 2.4 (`{TASK_DIR}/research/acceptance/`) in the work commits.
 - If the user wants different message wording but accepts the file grouping, edit the message and re-confirm once — but if they reject the grouping, exit to manual mode.
 - The batched plan is one prompt; do not prompt per commit.
 
