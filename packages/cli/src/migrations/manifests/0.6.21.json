@@ -1,0 +1,9 @@
+{
+  "version": "0.6.21",
+  "description": "Workflow step 2.4 builds the acceptance pack at the end of implementation and links it in every PR",
+  "breaking": false,
+  "recommendMigrate": false,
+  "changelog": "**Enhancements:**\n- `workflow.md`: new Phase 2 step 2.4 \"Acceptance pack\" `[required · repeatable]`. After the final full-scope 2.2 check, the agent loads the `acceptance-pack` skill and writes or updates `<task>/research/acceptance/README.md`. It runs the step again after each review round. Both execution breadcrumbs show it in the flow (`trellis-check` -> `acceptance-pack` -> `trellis-update-spec`), and the Execution-turn exit check requires it.\n- The pack is committed in the repository that holds the task (Phase 3.4) and serves all PRs of the task. Every PR body starts with the pack's commit permalink, added after the pack commit is pushed.\n- `/trellis:continue`: a passed check, or answered review comments, routes to 2.4.\n- Without the `acceptance-pack` skill (delivered by teamai), the agent tells the user and writes a minimal pack.",
+  "migrations": [],
+  "notes": "Run `npx -y c12-trellis@0.6.21 update`. No file migrations required."
+}
